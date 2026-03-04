@@ -1,0 +1,518 @@
+﻿<!doctype html>
+<html lang="vi" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thí Nghiệm Hóa Học Ảo - Lớp 12</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'Quicksand', sans-serif; }
+    
+    .beaker {
+      position: relative;
+      width: 140px;
+      height: 180px;
+      background: linear-gradient(135deg, rgba(255,255,255,0.3) 0%, rgba(200,220,255,0.2) 100%);
+      border: 4px solid #60a5fa;
+      border-top: none;
+      border-radius: 0 0 20px 20px;
+      overflow: hidden;
+    }
+    
+    .beaker::before {
+      content: '';
+      position: absolute;
+      top: -8px;
+      left: -8px;
+      right: -8px;
+      height: 12px;
+      background: #3b82f6;
+      border-radius: 4px 4px 0 0;
+    }
+    
+    .liquid {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 70%;
+      transition: all 0.5s ease;
+    }
+    
+    .soft-water { background: linear-gradient(180deg, #a5d8ff 0%, #74c0fc 100%); }
+    .hard-water { background: linear-gradient(180deg, #ffe8cc 0%, #ffc078 100%); }
+    
+    .bubble {
+      position: absolute;
+      background: radial-gradient(circle at 30% 30%, white 0%, rgba(255,255,255,0.6) 50%, rgba(200,230,255,0.3) 100%);
+      border-radius: 50%;
+      animation: rise 2s ease-in-out infinite;
+    }
+    
+    @keyframes rise {
+      0% { transform: translateY(0) scale(1); opacity: 0.8; }
+      50% { transform: translateY(-30px) scale(1.1); opacity: 1; }
+      100% { transform: translateY(-60px) scale(0.8); opacity: 0; }
+    }
+    
+    @keyframes shake {
+      0%, 100% { transform: translateX(0) rotate(0); }
+      25% { transform: translateX(-5px) rotate(-2deg); }
+      75% { transform: translateX(5px) rotate(2deg); }
+    }
+    
+    .shaking { animation: shake 0.3s ease-in-out 5; }
+    
+    .precipitate {
+      position: absolute;
+      bottom: 5px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 60%;
+      height: 0;
+      background: linear-gradient(180deg, #f8f9fa 0%, #e9ecef 100%);
+      border-radius: 50% 50% 30% 30%;
+      transition: height 1s ease;
+      box-shadow: inset 0 -5px 10px rgba(0,0,0,0.1);
+    }
+    
+    .foam-layer {
+      position: absolute;
+      top: 30%;
+      left: 0;
+      right: 0;
+      height: 0;
+      background: linear-gradient(180deg, white 0%, rgba(255,255,255,0.8) 50%, transparent 100%);
+      transition: height 1s ease, top 1s ease;
+      border-radius: 10px 10px 0 0;
+    }
+    
+    .btn-lab {
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    }
+    
+    .btn-lab:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+    }
+    
+    .btn-lab:active:not(:disabled) {
+      transform: translateY(0);
+    }
+    
+    .btn-lab:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    
+    .quiz-option {
+      transition: all 0.3s ease;
+      border: 2px solid #e5e7eb;
+    }
+    
+    .quiz-option:hover:not(.selected):not(.correct):not(.wrong) {
+      border-color: #3b82f6;
+      background: #eff6ff;
+    }
+    
+    .quiz-option.selected { border-color: #3b82f6; background: #dbeafe; }
+    .quiz-option.correct { border-color: #22c55e; background: #dcfce7; }
+    .quiz-option.wrong { border-color: #ef4444; background: #fee2e2; }
+    
+    .glass-effect {
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(10px);
+    }
+    
+    .lab-bench {
+      background: linear-gradient(180deg, #8b5a2b 0%, #654321 50%, #4a3520 100%);
+      box-shadow: inset 0 2px 10px rgba(255,255,255,0.2), 0 10px 30px rgba(0,0,0,0.3);
+    }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full bg-gradient-to-br from-slate-800 via-slate-700 to-slate-900 overflow-auto">
+  <div id="app" class="min-h-full w-full p-4 md:p-6"><!-- Header -->
+   <header class="text-center mb-6">
+    <h1 id="main-title" class="text-2xl md:text-3xl font-bold text-white mb-2 drop-shadow-lg">🧪 Thí Nghiệm: So Sánh Khả Năng Giặt Rửa</h1>
+    <p class="text-blue-200 text-sm md:text-base">Hóa học lớp 12 - Xà phòng và Chất tẩy rửa tổng hợp</p>
+   </header><!-- Lab Area -->
+   <div class="max-w-5xl mx-auto"><!-- Beakers Section -->
+    <div class="glass-effect rounded-2xl p-4 md:p-6 mb-6 shadow-2xl">
+     <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6"><!-- Beaker 1 -->
+      <div class="flex flex-col items-center">
+       <div class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm font-semibold mb-3">
+        Cốc 1
+       </div>
+       <div id="beaker1" class="beaker">
+        <div class="liquid soft-water">
+         <div class="foam-layer" id="foam1"></div>
+         <div id="bubbles1"></div>
+        </div>
+       </div>
+       <div class="mt-3 text-center">
+        <div class="font-semibold text-gray-800">
+         Nước mềm + Xà phòng
+        </div>
+        <div class="text-xs text-gray-500 mt-1">
+         H₂O tinh khiết
+        </div>
+       </div>
+       <div id="result1" class="mt-2 text-sm font-medium text-center hidden"></div>
+      </div><!-- Beaker 2 -->
+      <div class="flex flex-col items-center">
+       <div class="bg-orange-100 text-orange-800 px-3 py-1 rounded-full text-sm font-semibold mb-3">
+        Cốc 2
+       </div>
+       <div id="beaker2" class="beaker">
+        <div class="liquid hard-water">
+         <div class="foam-layer" id="foam2"></div>
+         <div class="precipitate" id="precipitate2"></div>
+         <div id="bubbles2"></div>
+        </div>
+       </div>
+       <div class="mt-3 text-center">
+        <div class="font-semibold text-gray-800">
+         Nước cứng + Xà phòng
+        </div>
+        <div class="text-xs text-gray-500 mt-1">
+         Chứa ion Ca²⁺
+        </div>
+       </div>
+       <div id="result2" class="mt-2 text-sm font-medium text-center hidden"></div>
+      </div><!-- Beaker 3 -->
+      <div class="flex flex-col items-center">
+       <div class="bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm font-semibold mb-3">
+        Cốc 3
+       </div>
+       <div id="beaker3" class="beaker">
+        <div class="liquid hard-water">
+         <div class="foam-layer" id="foam3"></div>
+         <div id="bubbles3"></div>
+        </div>
+       </div>
+       <div class="mt-3 text-center">
+        <div class="font-semibold text-gray-800">
+         Nước cứng + Tẩy rửa TH
+        </div>
+        <div class="text-xs text-gray-500 mt-1">
+         Chứa ion Ca²⁺
+        </div>
+       </div>
+       <div id="result3" class="mt-2 text-sm font-medium text-center hidden"></div>
+      </div>
+     </div><!-- Lab Bench -->
+     <div class="lab-bench h-4 rounded-lg"></div>
+    </div><!-- Controls -->
+    <div class="glass-effect rounded-2xl p-4 md:p-6 mb-6 shadow-xl">
+     <h3 class="font-bold text-gray-800 mb-4 text-center">🎛️ Bảng điều khiển</h3>
+     <div class="flex flex-wrap justify-center gap-3"><button id="btnSoap" class="btn-lab bg-gradient-to-r from-pink-500 to-rose-500 text-white px-4 py-2 rounded-xl font-semibold text-sm"> 🧴 Thêm xà phòng </button> <button id="btnDetergent" class="btn-lab bg-gradient-to-r from-cyan-500 to-blue-500 text-white px-4 py-2 rounded-xl font-semibold text-sm"> 🧪 Thêm chất tẩy rửa TH </button> <button id="btnShake" class="btn-lab bg-gradient-to-r from-amber-500 to-orange-500 text-white px-4 py-2 rounded-xl font-semibold text-sm" disabled> 🔄 Lắc dung dịch </button> <button id="btnReset" class="btn-lab bg-gradient-to-r from-gray-500 to-gray-600 text-white px-4 py-2 rounded-xl font-semibold text-sm"> ↺ Làm lại </button>
+     </div>
+     <div id="status" class="mt-4 text-center text-gray-600 text-sm">
+      👆 Nhấn "Thêm xà phòng" và "Thêm chất tẩy rửa TH" để bắt đầu
+     </div>
+    </div><!-- Explanation Panel -->
+    <div id="explanationPanel" class="glass-effect rounded-2xl p-4 md:p-6 mb-6 shadow-xl hidden">
+     <h3 class="font-bold text-gray-800 mb-4 flex items-center gap-2"><span class="text-2xl">📚</span> Giải thích hiện tượng</h3>
+     <div class="space-y-4">
+      <div class="bg-blue-50 border-l-4 border-blue-500 p-4 rounded-r-lg">
+       <h4 class="font-semibold text-blue-800 mb-2">🔵 Cốc 1: Nước mềm + Xà phòng</h4>
+       <p class="text-gray-700 text-sm">Xà phòng hòa tan tốt, tạo <strong>nhiều bọt</strong> → Khả năng giặt rửa <strong class="text-green-600">TỐT</strong></p>
+      </div>
+      <div class="bg-orange-50 border-l-4 border-orange-500 p-4 rounded-r-lg">
+       <h4 class="font-semibold text-orange-800 mb-2">🟠 Cốc 2: Nước cứng + Xà phòng</h4>
+       <p class="text-gray-700 text-sm mb-2">Ion Ca²⁺ phản ứng với xà phòng tạo <strong>kết tủa trắng</strong>, ít bọt → Khả năng giặt rửa <strong class="text-red-600">KÉM</strong></p>
+       <div class="bg-white p-3 rounded-lg border-2 border-orange-200 mt-2">
+        <p class="text-center font-mono text-gray-800">2RCOONa + Ca²⁺ → (RCOO)₂Ca ↓ + 2Na⁺</p>
+        <p class="text-xs text-gray-500 text-center mt-1">(Muối canxi của axit béo - kết tủa trắng)</p>
+       </div>
+      </div>
+      <div class="bg-green-50 border-l-4 border-green-500 p-4 rounded-r-lg">
+       <h4 class="font-semibold text-green-800 mb-2">🟢 Cốc 3: Nước cứng + Chất tẩy rửa TH</h4>
+       <p class="text-gray-700 text-sm">Chất tẩy rửa tổng hợp <strong>không phản ứng</strong> với Ca²⁺, tạo <strong>nhiều bọt</strong> → Khả năng giặt rửa <strong class="text-green-600">TỐT</strong></p>
+      </div>
+      <div class="bg-purple-50 border-l-4 border-purple-500 p-4 rounded-r-lg">
+       <h4 class="font-semibold text-purple-800 mb-2">💡 Kết luận</h4>
+       <p class="text-gray-700 text-sm">Chất tẩy rửa tổng hợp có <strong>ưu điểm</strong> hơn xà phòng vì không bị ảnh hưởng bởi nước cứng (ion Ca²⁺, Mg²⁺), vẫn duy trì khả năng giặt rửa tốt.</p>
+      </div>
+     </div>
+    </div><!-- Quiz Section -->
+    <div id="quizSection" class="glass-effect rounded-2xl p-4 md:p-6 shadow-xl hidden">
+     <h3 class="font-bold text-gray-800 mb-4 flex items-center gap-2"><span class="text-2xl">📝</span> Câu hỏi trắc nghiệm</h3><!-- Question 1 -->
+     <div id="q1" class="mb-6 p-4 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-xl">
+      <p class="font-semibold text-gray-800 mb-3"><span class="bg-blue-500 text-white px-2 py-1 rounded text-sm mr-2">Câu 1</span> Vì sao xà phòng giặt kém hiệu quả trong nước cứng?</p>
+      <div class="space-y-2"><button class="quiz-option w-full text-left px-4 py-3 rounded-lg bg-white" data-question="1" data-answer="A"> <span class="font-semibold text-blue-600">A.</span> Vì nước cứng làm xà phòng bay hơi. </button> <button class="quiz-option w-full text-left px-4 py-3 rounded-lg bg-white" data-question="1" data-answer="B"> <span class="font-semibold text-blue-600">B.</span> Vì ion Ca²⁺ tạo muối không tan với xà phòng. </button> <button class="quiz-option w-full text-left px-4 py-3 rounded-lg bg-white" data-question="1" data-answer="C"> <span class="font-semibold text-blue-600">C.</span> Vì nước cứng làm xà phòng đổi màu. </button> <button class="quiz-option w-full text-left px-4 py-3 rounded-lg bg-white" data-question="1" data-answer="D"> <span class="font-semibold text-blue-600">D.</span> Vì xà phòng không tan trong nước. </button>
+      </div>
+      <div id="explain1" class="mt-3 p-3 bg-green-100 rounded-lg hidden">
+       <p class="text-green-800 font-semibold">✅ Đáp án đúng: B</p>
+       <p class="text-gray-700 text-sm mt-1">Ion Ca²⁺ trong nước cứng phản ứng với xà phòng (RCOONa) tạo muối (RCOO)₂Ca không tan, làm giảm lượng xà phòng hoạt động và giảm khả năng giặt rửa.</p>
+      </div>
+     </div><!-- Question 2 -->
+     <div id="q2" class="p-4 bg-gradient-to-r from-green-50 to-emerald-50 rounded-xl">
+      <p class="font-semibold text-gray-800 mb-3"><span class="bg-green-500 text-white px-2 py-1 rounded text-sm mr-2">Câu 2</span> Chất tẩy rửa tổng hợp có ưu điểm gì so với xà phòng?</p>
+      <div class="space-y-2"><button class="quiz-option w-full text-left px-4 py-3 rounded-lg bg-white" data-question="2" data-answer="A"> <span class="font-semibold text-green-600">A.</span> Không bị ảnh hưởng bởi ion Ca²⁺. </button> <button class="quiz-option w-full text-left px-4 py-3 rounded-lg bg-white" data-question="2" data-answer="B"> <span class="font-semibold text-green-600">B.</span> Không tan trong nước. </button> <button class="quiz-option w-full text-left px-4 py-3 rounded-lg bg-white" data-question="2" data-answer="C"> <span class="font-semibold text-green-600">C.</span> Không có đầu ưa nước. </button> <button class="quiz-option w-full text-left px-4 py-3 rounded-lg bg-white" data-question="2" data-answer="D"> <span class="font-semibold text-green-600">D.</span> Không tạo bọt. </button>
+      </div>
+      <div id="explain2" class="mt-3 p-3 bg-green-100 rounded-lg hidden">
+       <p class="text-green-800 font-semibold">✅ Đáp án đúng: A</p>
+       <p class="text-gray-700 text-sm mt-1">Chất tẩy rửa tổng hợp (như alkylbenzensulfonat) không tạo kết tủa với ion Ca²⁺, Mg²⁺ nên vẫn giặt rửa hiệu quả trong nước cứng, khắc phục nhược điểm của xà phòng truyền thống.</p>
+      </div>
+     </div><!-- Score Display -->
+     <div id="scoreDisplay" class="mt-6 text-center hidden">
+      <div class="inline-block bg-gradient-to-r from-yellow-400 to-orange-400 text-white px-6 py-3 rounded-xl font-bold text-lg shadow-lg">
+       🏆 Điểm của bạn: <span id="score">0</span>/2
+      </div>
+     </div>
+    </div>
+   </div>
+  </div>
+  <script>
+    const defaultConfig = {
+      experiment_title: 'Thí Nghiệm: So Sánh Khả Năng Giặt Rửa',
+      primary_color: '#1e293b',
+      secondary_color: '#3b82f6',
+      accent_color: '#f59e0b',
+      text_color: '#1f2937',
+      surface_color: '#ffffff'
+    };
+
+    let state = {
+      soapAdded: false,
+      detergentAdded: false,
+      shaken: false,
+      answers: {},
+      score: 0
+    };
+
+    const correctAnswers = { 1: 'B', 2: 'A' };
+
+    // Element SDK initialization
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange: async (config) => {
+          const title = document.getElementById('main-title');
+          if (title) {
+            title.innerHTML = `🧪 ${config.experiment_title || defaultConfig.experiment_title}`;
+          }
+        },
+        mapToCapabilities: (config) => ({
+          recolorables: [],
+          borderables: [],
+          fontEditable: undefined,
+          fontSizeable: undefined
+        }),
+        mapToEditPanelValues: (config) => new Map([
+          ['experiment_title', config.experiment_title || defaultConfig.experiment_title]
+        ])
+      });
+    }
+
+    // DOM Elements
+    const btnSoap = document.getElementById('btnSoap');
+    const btnDetergent = document.getElementById('btnDetergent');
+    const btnShake = document.getElementById('btnShake');
+    const btnReset = document.getElementById('btnReset');
+    const statusEl = document.getElementById('status');
+
+    // Create bubbles
+    function createBubbles(containerId, count, delay = 0) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = '';
+      
+      setTimeout(() => {
+        for (let i = 0; i < count; i++) {
+          const bubble = document.createElement('div');
+          bubble.className = 'bubble';
+          const size = Math.random() * 15 + 8;
+          bubble.style.width = `${size}px`;
+          bubble.style.height = `${size}px`;
+          bubble.style.left = `${Math.random() * 80 + 10}%`;
+          bubble.style.bottom = `${Math.random() * 30 + 10}%`;
+          bubble.style.animationDelay = `${Math.random() * 2}s`;
+          bubble.style.animationDuration = `${Math.random() * 1.5 + 1.5}s`;
+          container.appendChild(bubble);
+        }
+      }, delay);
+    }
+
+    // Shake animation
+    function shakeBeaker(beakerId) {
+      const beaker = document.getElementById(beakerId);
+      beaker.classList.add('shaking');
+      setTimeout(() => beaker.classList.remove('shaking'), 1500);
+    }
+
+    // Add soap to beakers 1 and 2
+    btnSoap.addEventListener('click', () => {
+      if (state.soapAdded) return;
+      state.soapAdded = true;
+      btnSoap.disabled = true;
+      statusEl.textContent = '✅ Đã thêm xà phòng vào cốc 1 và cốc 2';
+      
+      if (state.soapAdded && state.detergentAdded) {
+        btnShake.disabled = false;
+        statusEl.textContent = '👆 Nhấn "Lắc dung dịch" để quan sát hiện tượng';
+      }
+    });
+
+    // Add detergent to beaker 3
+    btnDetergent.addEventListener('click', () => {
+      if (state.detergentAdded) return;
+      state.detergentAdded = true;
+      btnDetergent.disabled = true;
+      statusEl.textContent = '✅ Đã thêm chất tẩy rửa tổng hợp vào cốc 3';
+      
+      if (state.soapAdded && state.detergentAdded) {
+        btnShake.disabled = false;
+        statusEl.textContent = '👆 Nhấn "Lắc dung dịch" để quan sát hiện tượng';
+      }
+    });
+
+    // Shake and show results
+    btnShake.addEventListener('click', () => {
+      if (state.shaken) return;
+      state.shaken = true;
+      btnShake.disabled = true;
+      statusEl.textContent = '🔄 Đang lắc dung dịch...';
+
+      // Shake all beakers
+      shakeBeaker('beaker1');
+      shakeBeaker('beaker2');
+      shakeBeaker('beaker3');
+
+      setTimeout(() => {
+        // Beaker 1: Lots of bubbles and foam (good cleaning)
+        createBubbles('bubbles1', 15);
+        document.getElementById('foam1').style.height = '35%';
+        document.getElementById('foam1').style.top = '0%';
+        
+        const result1 = document.getElementById('result1');
+        result1.innerHTML = '<span class="text-green-600">✅ Nhiều bọt - Giặt tốt!</span>';
+        result1.classList.remove('hidden');
+
+        // Beaker 2: Few bubbles, precipitate forms (poor cleaning)
+        createBubbles('bubbles2', 4);
+        document.getElementById('foam2').style.height = '10%';
+        document.getElementById('foam2').style.top = '20%';
+        document.getElementById('precipitate2').style.height = '25px';
+        
+        const result2 = document.getElementById('result2');
+        result2.innerHTML = '<span class="text-red-600">❌ Ít bọt + Kết tủa trắng</span>';
+        result2.classList.remove('hidden');
+
+        // Beaker 3: Lots of bubbles, no precipitate (good cleaning)
+        createBubbles('bubbles3', 15);
+        document.getElementById('foam3').style.height = '35%';
+        document.getElementById('foam3').style.top = '0%';
+        
+        const result3 = document.getElementById('result3');
+        result3.innerHTML = '<span class="text-green-600">✅ Nhiều bọt - Giặt tốt!</span>';
+        result3.classList.remove('hidden');
+
+        // Show explanation panel and quiz
+        document.getElementById('explanationPanel').classList.remove('hidden');
+        document.getElementById('quizSection').classList.remove('hidden');
+        
+        statusEl.textContent = '✨ Thí nghiệm hoàn tất! Xem giải thích và trả lời câu hỏi bên dưới.';
+        
+        // Scroll to explanation
+        document.getElementById('explanationPanel').scrollIntoView({ behavior: 'smooth' });
+      }, 1500);
+    });
+
+    // Reset experiment
+    btnReset.addEventListener('click', () => {
+      state = {
+        soapAdded: false,
+        detergentAdded: false,
+        shaken: false,
+        answers: {},
+        score: 0
+      };
+
+      // Reset buttons
+      btnSoap.disabled = false;
+      btnDetergent.disabled = false;
+      btnShake.disabled = true;
+
+      // Clear bubbles and effects
+      ['bubbles1', 'bubbles2', 'bubbles3'].forEach(id => {
+        document.getElementById(id).innerHTML = '';
+      });
+
+      // Reset foam
+      ['foam1', 'foam2', 'foam3'].forEach(id => {
+        const foam = document.getElementById(id);
+        foam.style.height = '0';
+        foam.style.top = '30%';
+      });
+
+      // Reset precipitate
+      document.getElementById('precipitate2').style.height = '0';
+
+      // Hide results
+      ['result1', 'result2', 'result3'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+
+      // Hide panels
+      document.getElementById('explanationPanel').classList.add('hidden');
+      document.getElementById('quizSection').classList.add('hidden');
+      document.getElementById('scoreDisplay').classList.add('hidden');
+
+      // Reset quiz options
+      document.querySelectorAll('.quiz-option').forEach(opt => {
+        opt.classList.remove('selected', 'correct', 'wrong');
+        opt.disabled = false;
+      });
+
+      // Hide explanations
+      document.getElementById('explain1').classList.add('hidden');
+      document.getElementById('explain2').classList.add('hidden');
+
+      statusEl.textContent = '👆 Nhấn "Thêm xà phòng" và "Thêm chất tẩy rửa TH" để bắt đầu';
+    });
+
+    // Quiz handling
+    document.querySelectorAll('.quiz-option').forEach(option => {
+      option.addEventListener('click', function() {
+        const question = this.dataset.question;
+        const answer = this.dataset.answer;
+        
+        if (state.answers[question]) return;
+        
+        state.answers[question] = answer;
+        
+        // Disable all options for this question
+        document.querySelectorAll(`[data-question="${question}"]`).forEach(opt => {
+          opt.disabled = true;
+          if (opt.dataset.answer === correctAnswers[question]) {
+            opt.classList.add('correct');
+          } else if (opt === this && answer !== correctAnswers[question]) {
+            opt.classList.add('wrong');
+          }
+        });
+
+        // Show explanation
+        document.getElementById(`explain${question}`).classList.remove('hidden');
+
+        // Update score
+        if (answer === correctAnswers[question]) {
+          state.score++;
+        }
+
+        // Show score if both questions answered
+        if (Object.keys(state.answers).length === 2) {
+          const scoreDisplay = document.getElementById('scoreDisplay');
+          document.getElementById('score').textContent = state.score;
+          scoreDisplay.classList.remove('hidden');
+        }
+      });
+    });
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9d71783880370454',t:'MTc3MjYzMzQ4MS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
